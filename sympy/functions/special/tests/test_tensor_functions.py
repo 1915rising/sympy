@@ -27,6 +27,13 @@ def test_levicivita():
 
     assert LeviCivita(i, j, k).is_integer is True
 
+    # indices are canonicalized into sorted order (issue 6579)
+    assert LeviCivita(k, i, j) == LeviCivita(i, j, k)
+    assert LeviCivita(j, k, i) == LeviCivita(i, j, k)
+    assert LeviCivita(j, i, k) == -LeviCivita(i, j, k)
+    assert LeviCivita(k, j, i) == -LeviCivita(i, j, k)
+    assert LeviCivita(2, i, 1) == LeviCivita(1, 2, i)
+
     assert adjoint(LeviCivita(i, j, k)) == LeviCivita(i, j, k)
     assert conjugate(LeviCivita(i, j, k)) == LeviCivita(i, j, k)
     assert transpose(LeviCivita(i, j, k)) == LeviCivita(i, j, k)

@@ -65,6 +65,10 @@ class LeviCivita(DefinedFunction):
     0
     >>> LeviCivita(i, j, k)
     LeviCivita(i, j, k)
+    >>> LeviCivita(k, i, j)
+    LeviCivita(i, j, k)
+    >>> LeviCivita(j, i, k)
+    -LeviCivita(i, j, k)
     >>> LeviCivita(i, j, i)
     0
 
@@ -83,6 +87,15 @@ class LeviCivita(DefinedFunction):
             return eval_levicivita(*args)
         if has_dups(args):
             return S.Zero
+        # Canonicalize the indices into sorted order, keeping the sign
+        # of the permutation that sorts them (see #6579).
+        perm = sorted(range(len(args)), key=lambda i: default_sort_key(args[i]))
+        if perm != list(range(len(args))):
+            inversions = sum(1 for a in range(len(perm))
+                             for b in range(a + 1, len(perm))
+                             if perm[a] > perm[b])
+            result = cls(*(args[i] for i in perm), evaluate=False)
+            return -result if inversions % 2 else result
 
     def doit(self, **hints):
         return eval_levicivita(*self.args)
