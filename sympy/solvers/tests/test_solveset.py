@@ -289,6 +289,30 @@ def test_issue_11536():
     assert solveset(0**x - 1, x, S.Reals) == FiniteSet(0)
 
 
+def test_issue_12527():
+    n = Dummy('n', integer=True)
+    # 1/tan(x) is cot(x), whose zeros are the poles of tan(x)
+    assert solveset(1/tan(x), x, Interval(1, 10)) == \
+        FiniteSet(pi/2, 3*pi/2, 5*pi/2)
+    assert dumeq(solveset(1/tan(x), x, S.Reals),
+        ImageSet(Lambda(n, n*pi + pi/2), S.Integers))
+    assert solveset(1/cot(x), x, Interval(1, 10)) == \
+        FiniteSet(pi, 2*pi, 3*pi)
+    assert solveset(1/sec(x), x, Interval(1, 10)) == \
+        FiniteSet(pi/2, 3*pi/2, 5*pi/2)
+    assert solveset(1/csc(x), x, Interval(1, 10)) == \
+        FiniteSet(pi, 2*pi, 3*pi)
+    # sin(x) and cos(x) have no real poles, so their reciprocals
+    # have no zeros
+    assert solveset(1/sin(x), x, Interval(1, 10)) == S.EmptySet
+    assert solveset(1/cos(x), x, Interval(1, 10)) == S.EmptySet
+    # the same holds for the hyperbolic functions
+    assert solveset(1/coth(x), x, S.Reals) == FiniteSet(0)
+    assert solveset(1/csch(x), x, S.Reals) == FiniteSet(0)
+    assert solveset(1/tanh(x), x, S.Reals) == S.EmptySet
+    assert solveset(1/sinh(x), x, S.Reals) == S.EmptySet
+
+
 def test_issue_17479():
     f = (x**2 + y**2)**2 + (x**2 + z**2)**2 - 2*(2*x**2 + y**2 + z**2)
     fx = f.diff(x)

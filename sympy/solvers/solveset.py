@@ -1242,6 +1242,16 @@ def solve_decomposition(f, symbol, domain):
     return y_s
 
 
+_reciprocal_trig_hyp = {
+    sin: csc, csc: sin,
+    cos: sec, sec: cos,
+    tan: cot, cot: tan,
+    sinh: csch, csch: sinh,
+    cosh: sech, sech: cosh,
+    tanh: coth, coth: tanh,
+}
+
+
 def _solveset(f, symbol, domain, _check=False):
     """Helper for solveset to return a result from an expression
     that has already been sympify'ed and is known to contain the
@@ -1251,6 +1261,21 @@ def _solveset(f, symbol, domain, _check=False):
 
     if isinstance(f, BooleanTrue):
         return domain
+
+    if isinstance(f, Expr) and (
+            _is_function_class_equation(TrigonometricFunction, f, symbol)
+            or _is_function_class_equation(HyperbolicFunction, f, symbol)):
+        # Replace reciprocals of trigonometric and hyperbolic functions
+        # by the corresponding reciprocal function, e.g. 1/tan(x) by
+        # cot(x). The two forms evaluate identically at every point,
+        # but the Pow form loses the zeros of the reciprocal function
+        # (the poles of the original function) during inversion and
+        # domain checking. See gh-12527.
+        f = f.replace(
+            lambda e: e.is_Pow and e.exp is S.NegativeOne and
+                isinstance(e.base, (TrigonometricFunction,
+                                    HyperbolicFunction)),
+            lambda e: _reciprocal_trig_hyp[e.base.func](e.base.args[0]))
 
     orig_f = f
     if f.is_Mul:
